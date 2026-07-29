@@ -14,7 +14,9 @@
 
 ![shared terminal demo](docs/screenshot.png)
 
-*Pi checking docker containers on a live server — as seen in the shared web terminal.*
+*Pi checking docker containers on a live server - as seen in the shared web terminal.*
+
+**English** · **[简体中文](README.zh-CN.md)**
 
 </div>
 
