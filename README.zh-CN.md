@@ -40,29 +40,31 @@
 
 ## 安装
 
-克隆到 pi 的扩展目录并安装依赖：
+**用 pi 内置包管理器一行安装**（推荐）：
 
 ```bash
-git clone https://github.com/welsione/pi-ssh-manager.git ~/.pi/agent/extensions/pi-ssh-manager
-cd ~/.pi/agent/extensions/pi-ssh-manager
-npm install
+pi install git:github.com/welsione/pi-ssh-manager
 ```
 
-Pi 会自动发现 `~/.pi/agent/extensions/` 下的扩展。直接启动 pi：
+就这么简单 -- pi 会自动克隆仓库、安装依赖并注册扩展。然后启动 pi：
 
 ```bash
 pi
 ```
 
-## 配置服务器
-
-复制示例配置并编辑：
+<details>
+<summary>手动安装（备选）</summary>
 
 ```bash
-cp servers.example.json servers.json
+git clone https://github.com/welsione/pi-ssh-manager.git ~/.pi/agent/extensions/pi-ssh-manager
+cd ~/.pi/agent/extensions/pi-ssh-manager && npm install
 ```
 
-编辑 `~/.pi/agent/extensions/pi-ssh-manager/servers.json`（首次运行也会自动创建模板）：
+</details>
+
+## 配置服务器
+
+首次运行会自动创建 `servers.json` 模板，编辑它添加你的服务器：
 
 ```json
 {

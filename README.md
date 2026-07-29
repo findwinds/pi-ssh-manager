@@ -41,30 +41,33 @@ interactive shell**, so it is always visible in the web terminal.
 
 ## Install
 
-Clone into pi's extensions directory and install dependencies:
+**One line with pi's built-in package manager** (recommended):
 
 ```bash
-git clone https://github.com/welsione/pi-ssh-manager.git ~/.pi/agent/extensions/pi-ssh-manager
-cd ~/.pi/agent/extensions/pi-ssh-manager
-npm install
+pi install git:github.com/welsione/pi-ssh-manager
 ```
 
-Pi auto-discovers extensions in `~/.pi/agent/extensions/`. Just start pi:
+That's it - pi clones the repo, installs dependencies, and registers the
+extension automatically. Then start pi:
 
 ```bash
 pi
 ```
 
-## Configure servers
-
-Copy the example config and edit it:
+<details>
+<summary>Manual install (alternative)</summary>
 
 ```bash
-cp servers.example.json servers.json
+git clone https://github.com/welsione/pi-ssh-manager.git ~/.pi/agent/extensions/pi-ssh-manager
+cd ~/.pi/agent/extensions/pi-ssh-manager && npm install
 ```
 
-Edit `~/.pi/agent/extensions/pi-ssh-manager/servers.json` (auto-created on first
-run with a template if missing):
+</details>
+
+## Configure servers
+
+On first run a template `servers.json` is created for you. Edit it to add your
+servers:
 
 ```json
 {
