@@ -1,11 +1,24 @@
-# pi-ssh-manager
+<div align="center">
 
-A pi extension that gives Pi and you a **shared SSH terminal** for remote servers.
+# 🖥️ pi-ssh-manager
 
-Pi runs commands on a remote server through one interactive SSH session — exactly
-like a human typing over SSH — and a **web terminal page** (xterm.js) mirrors that
-same session in real time. You see every command Pi runs, and you can type in the
-same terminal too.
+### One SSH terminal, two typists — you and your AI agent.
+
+**Pi runs commands on your servers through a real interactive SSH shell.**
+**Every keystroke streams live to a web terminal where you watch — or jump in.**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![pi extension](https://img.shields.io/badge/pi-extension-blueviolet.svg)](https://github.com/earendil-works/pi-coding-agent)
+[![ssh2](https://img.shields.io/badge/powered%20by-ssh2-blue.svg)](https://github.com/mscdex/ssh2)
+[![xterm.js](https://img.shields.io/badge/terminal-xterm.js-green.svg)](https://xtermjs.org/)
+
+![shared terminal demo](docs/screenshot.png)
+
+*Pi checking docker containers on a live server — as seen in the shared web terminal.*
+
+</div>
+
+---
 
 ## Why
 
@@ -13,6 +26,16 @@ same terminal too.
 
 The core invariant: **everything Pi does on the server flows through one shared
 interactive shell**, so it is always visible in the web terminal.
+
+## ✨ Features
+
+- 🔭 **Full transparency** — every command Pi runs is visible in the web terminal, in real time
+- 🤝 **True collaboration** — you type in the same shell Pi uses; share `sudo`, take over anytime
+- 🖥️ **Real terminal** — xterm.js with colors, cursor, and full PTY semantics
+- 🔀 **Multi-server** — connect several servers at once, each with its own terminal page
+- 📦 **sftp built in** — binary-safe upload/download that doesn't flood the terminal
+- 🔄 **Resilient** — keepalive + exponential-backoff auto-reconnect
+- 🛡️ **Safe handoff** — `vim`/`top`/`tail -f` and friends are detected and handed to you
 
 ## Install
 
