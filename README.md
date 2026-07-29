@@ -1,0 +1,167 @@
+# pi-ssh-manager
+
+A pi extension that gives Pi and you a **shared SSH terminal** for remote servers.
+
+Pi runs commands on a remote server through one interactive SSH session — exactly
+like a human typing over SSH — and a **web terminal page** (xterm.js) mirrors that
+same session in real time. You see every command Pi runs, and you can type in the
+same terminal too.
+
+## Why
+
+> Pi 和人共享同一个 SSH 终端会话。Pi 敲的命令你在网页上看得见，你也能在同一页面里直接操作服务器。
+
+The core invariant: **everything Pi does on the server flows through one shared
+interactive shell**, so it is always visible in the web terminal.
+
+## Install
+
+Clone into pi's extensions directory and install dependencies:
+
+```bash
+git clone https://github.com/welsione/pi-ssh-manager.git ~/.pi/agent/extensions/pi-ssh-manager
+cd ~/.pi/agent/extensions/pi-ssh-manager
+npm install
+```
+
+Pi auto-discovers extensions in `~/.pi/agent/extensions/`. Just start pi:
+
+```bash
+pi
+```
+
+## Configure servers
+
+Copy the example config and edit it:
+
+```bash
+cp servers.example.json servers.json
+```
+
+Edit `~/.pi/agent/extensions/pi-ssh-manager/servers.json` (auto-created on first
+run with a template if missing):
+
+```json
+{
+  "servers": {
+    "prod": { "host": "10.0.0.5", "user": "ubuntu", "privateKey": "~/.ssh/id_rsa", "agent": true },
+    "dev":  { "host": "dev.local", "user": "root", "port": 2222 }
+  },
+  "default": "prod",
+  "webPort": 0
+}
+```
+
+- `privateKey` — path to a private key (`~` expanded). Use `agent: true` for ssh-agent.
+- Password auth is prompted interactively if neither a key nor agent is configured.
+- `webPort: 0` picks a random free port (recommended).
+
+## Usage
+
+In pi:
+
+```
+/ssh connect prod            # connect; starts web server, prints + opens the terminal URL
+/ssh connect ubuntu@1.2.3.4  # ad-hoc, no config needed
+/ssh list                    # list configured + connected servers
+/ssh switch dev              # set the active server Pi's ssh tool targets
+/ssh disconnect [name]       # disconnect one (or the active one)
+/ssh url                     # reprint the dashboard URL
+```
+
+Connect on startup:
+
+```bash
+pi --ssh prod
+```
+
+You can connect **multiple servers at once**; each gets its own web terminal page
+at `http://127.0.0.1:<port>/s/<name>/`. The dashboard at `/` lists them all.
+
+## The web terminal
+
+- Real xterm.js terminal mirroring the shared SSH session.
+- Pi's commands and output appear live, as if typed by a person.
+- You can type in the same terminal — your keystrokes go to the same shell.
+- A status bar shows connection state and a "🤖 Pi running…" indicator when Pi
+  has a command in flight.
+- Multiple tabs can attach to the same session.
+
+## Pi's tools
+
+### `ssh`
+Run a shell command on the active (or named) server through the shared terminal.
+Pi uses this for everything on the remote — `ls`, `cat`, `sed`, `grep`, etc. —
+just like a human over SSH. Returns clean output (ANSI stripped), exit code, and
+the remote pwd. Output is truncated (50KB / 2000 lines) to protect context.
+
+```
+ssh({ command: "systemctl status nginx", server: "prod", timeout: 60 })
+ssh({ command: "tail -f /var/log/syslog", interactive: true })  # hand to the web terminal
+```
+
+- Prefer **absolute paths** — the shared shell's cwd may change between calls.
+- `interactive: true` sends a raw line with no result collection, for things
+  like `vim`/`top` where Pi should hand control to you in the web terminal.
+
+### `sftp`
+Binary-safe file upload/download. Doesn't go through the visible terminal (to
+avoid flooding it with bytes); instead the web terminal shows a status event
+("⬆ Pi uploaded …"). For text files, Pi can also use `ssh` with `cat`/`echo` to
+keep it visible.
+
+```
+sftp({ action: "upload",   local: "./app.tar.gz", remote: "/srv/app.tar.gz" })
+sftp({ action: "download", remote: "/etc/nginx/nginx.conf", local: "./nginx.conf" })
+```
+
+## Documentation for agents
+
+[AGENTS.md](AGENTS.md) 是给 AI Agent 看的使用指南：工具能力边界、决策规则、
+反模式与典型任务流程。如果你用其他 agent 框架，可以把这份文档注入它的上下文。
+
+## How it works
+
+The marker protocol is the crux. When Pi runs a command, it injects:
+
+```sh
+printf '\x1b]9;PISTART\x07'; <command>; __pi_code=$?; printf '\x1b]9;PIDONE:%d:%s\x07' "$__pi_code" "$PWD"
+```
+
+- `\x1b]9;...\x07` is an OSC sequence xterm.js **ignores** (invisible on screen),
+  so the web terminal looks completely natural.
+- The echoed command line and the shell prompt fall **outside** the markers, so
+  Pi's captured result is just the command's clean output.
+- `PIDONE:<exit>:<pwd>` tells Pi the command finished, its exit code, and the
+  current remote working directory.
+
+ANSI escape sequences (colors, cursor moves) are stripped from Pi's result for
+readability, while the web terminal still renders them.
+
+## Files
+
+```
+pi-ssh-manager/
+├── package.json            # ssh2, ws
+├── index.ts                # entry: flag, /ssh command, ssh + sftp tools, lifecycle
+├── src/
+│   ├── marker.ts           # OSC 9 marker injection + streaming parser
+│   ├── shared-terminal.ts  # one SSH shell (PTY) + output taps + runCommand + sftp
+│   ├── session-manager.ts  # multi-server connections + active session + servers.json
+│   └── web/
+│       └── server.ts       # http dashboard + per-session xterm page + WS pty/events bridge
+└── servers.json            # your server config (gitignored — never commit secrets)
+```
+
+## License
+
+[MIT](LICENSE)
+
+## Limitations / roadmap
+
+- `proxyJump` (bastion) config field is reserved but not yet wired (ssh2 proxy chain).
+- xterm.js is loaded via CDN in the page; vendoring for offline use is a TODO.
+- Pi and the human share one keyboard — there's a soft "Pi running" indicator but
+  no hard mutex (intentional: it's a collaborative terminal).
+- Background commands (`foo &`) return immediately to Pi; later output is
+  web-only.

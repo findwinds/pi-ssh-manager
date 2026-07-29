@@ -1,0 +1,33 @@
+{
+  "name": "pi-ssh-manager",
+  "version": "0.1.0",
+  "description": "A pi extension that gives Pi and you a shared SSH terminal — Pi's commands stream live to an xterm.js web page where you can also type.",
+  "type": "module",
+  "license": "MIT",
+  "author": "welsione",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/welsione/pi-ssh-manager.git"
+  },
+  "keywords": [
+    "pi",
+    "pi-extension",
+    "ssh",
+    "terminal",
+    "xterm",
+    "ai-agent",
+    "remote-server",
+    "shared-terminal"
+  ],
+  "pi": {
+    "extensions": ["./index.ts"]
+  },
+  "dependencies": {
+    "ssh2": "^1.16.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.5.13",
+    "@types/node": "^22.0.0"
+  }
+}
